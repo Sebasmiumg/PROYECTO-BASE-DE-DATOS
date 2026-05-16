@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block titulo %}Puertas de Embarque{% endblock %}
+
+{% block contenido %}
+<div class="space-y-gutter-md mt-4">
+
+    <section class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div>
+            <p class="font-etiqueta-xs text-etiqueta-xs text-tertiary-fixed-dim uppercase tracking-[.2em] mb-1 flex items-center gap-2">
+                <span class="w-4 h-px bg-tertiary-fixed-dim"></span>Terminal Central
+            </p>
+            <h1 class="font-encabezado-lg text-encabezado-lg text-primary-fixed-dim">Control de Puertas de Embarque</h1>
+        </div>
+        <div class="flex items-center gap-4 flex-wrap">
+            <div class="glass-panel px-4 py-2 rounded-lg flex items-center gap-5">
+                {% for estado, color, sombra in [('Disponible','tertiary-fixed-dim','#00e38b'),('Ocupada','primary-fixed-dim','#00dbe7'),('Mantenimiento','secondary','#ffb77d')] %}
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full" style="background:{{ sombra }}; box-shadow: 0 0 6px {{ sombra }}"></div>
+                    <span class="font-dato-tecnico text-[12px] text-on-surface">
+                        {{ puertas|selectattr('estado','eq',estado)|list|length }} {{ estado }}s
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            <button onclick="abrirModal('modal-puerta')" class="btn-primario">
+                <span class="material-symbols-outlined text-sm">add</span>Nueva Puerta
+            </button>
+        </div>
+    </section>
+
+    <!-- TARJETAS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {% if not puertas %}
+        <div class="col-span-full">
+            <div class="glass-panel rounded-xl">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <span class="material-symbols-outlined">door_back</span>
+                    </div>
+                    <p class="empty-title">Sin puertas registradas</p>
+                    <p class="empty-sub">Presiona "Nueva Puerta" para comenzar</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% for p in puertas %}
+        {% set glow = 'glow-cyan' if p.estado == 'Ocupada' else ('glow-green' if p.estado == 'Disponible' else 'glow-orange') %}
+        <div class="glass-panel rounded-xl p-panel-padding flex flex-col gap-3 hover:border-primary/30 transition-all {{ glow }}">
+
+            <div class="flex justify-between items-start">
+                <div>
+                    <span class="font-codigo-status text-codigo-status text-on-surface-variant block">PUERTA</span>
+                    <span class="font-encabezado-md text-encabezado-md
+                        {% if p.estado == 'Ocupada' %}text-primary
+                        {% elif p.estado == 'Disponible' %}text-tertiary-fixed-dim
+                        {% elif p.estado == 'Mantenimiento' %}text-secondary
+                        {% else %}text-outline{% endif %}">
+                        {{ p.codigo }}
+                    </span>
+                </div>
+                <span class="material-symbols-outlined
+                    {% if p.estado == 'Ocupada' %}text-primary-container
+                    {% elif p.estado == 'Disponible' %}text-tertiary-container
+                    {% elif p.estado == 'Mantenimiento' %}text-secondary-container
+                    {% else %}text-outline{% endif %}">
+                    {% if p.estado == 'Ocupada' %}flight_takeoff
+                    {% elif p.estado == 'Disponible' %}check_circle
+                    {% elif p.estado == 'Mantenimiento' %}engineering
+                    {% else %}block{% endif %}
+                </span>
+            </div>
+
+            <div>
+                <p class="font-etiqueta-xs text-etiqueta-xs text-on-surface-variant uppercase mb-1">
+                    {% if p.estado == 'Ocupada' %}Vuelo Activo{% elif p.estado == 'Disponible' %}Estado Libre{% elif p.estado == 'Mantenimiento' %}En Reparación{% else %}Cerrada{% endif %}
+                </p>
+                <p class="font-dato-tecnico text-[13px]
+                    {% if p.estado == 'Ocupada' %}text-primary
+                    {% elif p.estado == 'Disponible' %}text-tertiary-fixed-dim
+                    {% else %}text-secondary{% endif %}">
+                    {% if p.vuelo != '--' %}{{ p.vuelo }}{% else %}Sin programación{% endif %}
+                </p>
+            </div>
+
+            <div class="pt-2 border-t border-outline-variant/30 flex justify-between items-center">
+                {% set ec = p.estado | lower %}
+                <span class="chip-estado chip-{{ ec }}">{{ p.estado }}</span>
+                <span class="font-dato-tecnico text-on-surface-variant text-[11px]">{{ p.terminal }}</span>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="abrirModal('modal-puerta')"
+                    class="flex-1 flex items-center justify-center gap-1 py-1.5 bg-primary/10 border border-primary/20 text-primary font-etiqueta-xs rounded hover:bg-primary/20 transition-all">
+                    <span class="material-symbols-outlined text-sm">edit</span>Editar
+                </button>
+                <button onclick="abrirConfirmarEliminarPuerta('{{ p.codigo }}')"
+                    class="flex-1 flex items-center justify-center gap-1 py-1.5 bg-error/10 border border-error/20 text-error font-etiqueta-xs rounded hover:bg-error/20 transition-all">
+                    <span class="material-symbols-outlined text-sm">delete</span>Eliminar
+                </button>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<!-- MODAL PUERTA -->
+<div id="modal-puerta" class="modal-overlay oculto">
+    <div class="bg-surface-container-low border border-outline-variant/50 rounded-xl w-full max-w-md shadow-[0_0_30px_rgba(0,219,231,0.15)]">
+        <div class="flex justify-between items-center p-5 border-b border-outline-variant/30">
+            <h3 class="font-encabezado-md text-encabezado-md text-tertiary-fixed-dim flex items-center gap-2">
+                <span class="material-symbols-outlined">door_front</span>Nueva Puerta de Embarque
+            </h3>
+            <button onclick="cerrarModal('modal-puerta')" class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center hover:bg-error/20 hover:text-error transition-all">
+                <span class="material-symbols-outlined text-on-surface-variant">close</span>
+            </button>
+        </div>
+        <div class="p-5 space-y-4">
+            <div>
+                <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Código de Puerta</label>
+                <input type="text" placeholder="A-4" class="input-base uppercase"/>
+            </div>
+            <div>
+                <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Terminal</label>
+                <select class="input-base">
+                    <option>Terminal A</option><option>Terminal B</option><option>Terminal G</option>
+                </select>
+            </div>
+            <div>
+                <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Aeropuerto</label>
+                <select class="input-base">
+                    <option>La Aurora (GUA)</option><option>Miami Intl (MIA)</option><option>El Dorado (BOG)</option>
+                </select>
+            </div>
+            <div>
+                <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Estado</label>
+                <select class="input-base">
+                    <option>Disponible</option><option>Ocupada</option><option>Mantenimiento</option><option>Cerrada</option>
+                </select>
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 p-5 border-t border-outline-variant/30">
+            <button onclick="cerrarModal('modal-puerta')" class="btn-secundario">Cancelar</button>
+            <button class="btn-primario" onclick="mostrarToast('Puerta guardada correctamente'); cerrarModal('modal-puerta')">
+                <span class="material-symbols-outlined text-sm">check</span>Guardar Puerta
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ELIMINAR -->
+<div id="modal-eliminar-puerta" class="modal-overlay oculto">
+    <div class="bg-surface-container-low border border-error/30 rounded-xl w-full max-w-sm text-center p-6">
+        <div class="w-14 h-14 rounded-full bg-error/10 border border-error/20 flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined text-error text-2xl">door_front</span>
+        </div>
+        <h3 class="font-encabezado-md text-encabezado-md text-on-surface mb-2">
+            ¿Eliminar puerta <span id="puerta-eliminar-codigo" class="text-error"></span>?
+        </h3>
+        <p class="font-cuerpo-pro text-[13px] text-on-surface-variant mb-6 leading-relaxed">
+            Si tiene un vuelo asignado, este perderá la puerta. Esta acción no se puede deshacer.
+        </p>
+        <div class="flex gap-3 justify-center">
+            <button onclick="cerrarModal('modal-eliminar-puerta')" class="btn-secundario">Cancelar</button>
+            <button class="btn-peligro" onclick="mostrarToast('Puerta eliminada', 'error'); cerrarModal('modal-eliminar-puerta')">
+                <span class="material-symbols-outlined text-sm">delete</span>Sí, eliminar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function abrirConfirmarEliminarPuerta(codigo) {
+        document.getElementById('puerta-eliminar-codigo').textContent = codigo;
+        abrirModal('modal-eliminar-puerta');
+    }
+</script>
+{% endblock %}

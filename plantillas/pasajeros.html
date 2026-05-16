@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block titulo %}Pasajeros{% endblock %}
+
+{% block contenido %}
+<div class="space-y-gutter-md mt-4">
+
+    <section class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <p class="font-etiqueta-xs text-etiqueta-xs text-secondary uppercase tracking-[.2em] mb-1 flex items-center gap-2">
+                <span class="w-4 h-px bg-secondary"></span>Módulo de Gestión
+            </p>
+            <h1 class="font-encabezado-lg text-encabezado-lg text-primary-fixed-dim">Gestión de Pasajeros</h1>
+            <p class="font-dato-tecnico text-dato-tecnico text-on-surface-variant mt-1">{{ pasajeros|length }} registros en el sistema</p>
+        </div>
+        <div class="flex gap-3 items-center flex-wrap">
+            <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+                <input id="buscador-pas" type="text" placeholder="BUSCAR PASAJERO..."
+                    class="input-base pl-9 w-64 uppercase"/>
+            </div>
+            <button onclick="abrirModal('modal-pasajero')" class="btn-primario">
+                <span class="material-symbols-outlined text-sm">add</span>Nuevo Registro
+            </button>
+        </div>
+    </section>
+
+    <div class="glass-panel rounded-xl overflow-hidden">
+        <div class="grid grid-cols-12 gap-4 px-6 py-3 bg-surface-container-lowest/80 border-b border-outline-variant/30">
+            <div class="col-span-4 text-outline font-etiqueta-xs text-etiqueta-xs uppercase tracking-widest">Pasajero</div>
+            <div class="col-span-2 text-outline font-etiqueta-xs text-etiqueta-xs uppercase tracking-widest">Pasaporte</div>
+            <div class="col-span-2 text-outline font-etiqueta-xs text-etiqueta-xs uppercase tracking-widest">Nacionalidad</div>
+            <div class="col-span-2 text-outline font-etiqueta-xs text-etiqueta-xs uppercase tracking-widest">Email</div>
+            <div class="col-span-1 text-outline font-etiqueta-xs text-etiqueta-xs uppercase tracking-widest text-center">Check-in</div>
+            <div class="col-span-1 text-outline font-etiqueta-xs text-etiqueta-xs uppercase tracking-widest text-right">Acc.</div>
+        </div>
+        <div class="divide-y divide-outline-variant/8">
+            {% if pasajeros %}
+            {% for p in pasajeros %}
+            <div class="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-primary/4 transition-colors fila-pasajero">
+                <div class="col-span-4 flex items-center gap-3">
+                    <div class="w-9 h-9 bg-primary/15 rounded-lg flex items-center justify-center border border-primary/20 flex-shrink-0">
+                        <span class="material-symbols-outlined text-primary text-[17px]">person</span>
+                    </div>
+                    <div>
+                        <div class="font-dato-tecnico text-on-surface font-bold text-[13px]">{{ p.apellido }}, {{ p.nombre }}</div>
+                        <div class="font-dato-tecnico text-primary text-[11px] opacity-80">ID: #{{ '%05d'|format(p.id) }}</div>
+                    </div>
+                </div>
+                <div class="col-span-2 font-dato-tecnico text-on-surface-variant text-[13px]">{{ p.pasaporte }}</div>
+                <div class="col-span-2 text-on-surface-variant text-[13px]">{{ p.nacionalidad }}</div>
+                <div class="col-span-2 font-dato-tecnico text-on-surface-variant text-[11px] truncate">{{ p.email }}</div>
+                <div class="col-span-1 flex justify-center">
+                    {% set c = p.checkin | lower %}
+                    <span class="chip-estado chip-{{ c }}">{{ p.checkin | upper }}</span>
+                </div>
+                <div class="col-span-1 flex justify-end gap-1.5">
+                    <button onclick="abrirModal('modal-pasajero')"
+                        class="p-1.5 bg-primary/10 border border-primary/20 text-primary rounded hover:bg-primary/20 transition-all">
+                        <span class="material-symbols-outlined text-[15px]">edit</span>
+                    </button>
+                    <button onclick="abrirConfirmarEliminarPas('{{ p.nombre }} {{ p.apellido }}')"
+                        class="p-1.5 bg-error/10 border border-error/20 text-error rounded hover:bg-error/20 active:scale-95 transition-all cursor-pointer">
+                        <span class="material-symbols-outlined text-[15px]">delete</span>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <span class="material-symbols-outlined">person_off</span>
+                </div>
+                <p class="empty-title">Sin pasajeros registrados</p>
+                <p class="empty-sub">Presiona "Nuevo Registro" para agregar el primero</p>
+            </div>
+            {% endif %}
+        </div>
+        <div class="p-4 flex justify-between items-center bg-surface-container-low/50 border-t border-outline-variant/20">
+            <span class="font-dato-tecnico text-[12px] text-outline uppercase">{{ pasajeros|length }} pasajeros</span>
+            <div class="flex gap-2">
+                <button class="p-1 glass-panel rounded hover:bg-primary/10 text-outline hover:text-primary"><span class="material-symbols-outlined">chevron_left</span></button>
+                <button class="px-3 py-1 glass-panel rounded bg-primary/20 text-primary font-dato-tecnico text-[12px]">1</button>
+                <button class="p-1 glass-panel rounded hover:bg-primary/10 text-outline hover:text-primary"><span class="material-symbols-outlined">chevron_right</span></button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL AGREGAR/EDITAR -->
+<div id="modal-pasajero" class="modal-overlay oculto">
+    <div class="bg-surface-container-low border border-outline-variant/50 rounded-xl w-full max-w-lg shadow-[0_0_30px_rgba(0,219,231,0.15)]">
+        <div class="flex justify-between items-center p-5 border-b border-outline-variant/30">
+            <h3 class="font-encabezado-md text-encabezado-md text-secondary flex items-center gap-2">
+                <span class="material-symbols-outlined">person_add</span>Nuevo Pasajero
+            </h3>
+            <button onclick="cerrarModal('modal-pasajero')" class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center hover:bg-error/20 hover:text-error transition-all">
+                <span class="material-symbols-outlined text-on-surface-variant">close</span>
+            </button>
+        </div>
+        <div class="p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Nombre</label>
+                    <input type="text" placeholder="Carlos" class="input-base"/>
+                </div>
+                <div>
+                    <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Apellido</label>
+                    <input type="text" placeholder="Méndez" class="input-base"/>
+                </div>
+            </div>
+            <div>
+                <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Número de Pasaporte</label>
+                <input type="text" placeholder="GT123456" class="input-base uppercase"/>
+            </div>
+            <div>
+                <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Nacionalidad</label>
+                <input type="text" placeholder="Guatemala" class="input-base"/>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Email</label>
+                    <input type="email" placeholder="correo@email.com" class="input-base"/>
+                </div>
+                <div>
+                    <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Teléfono</label>
+                    <input type="text" placeholder="5555-0001" class="input-base"/>
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 p-5 border-t border-outline-variant/30">
+            <button onclick="cerrarModal('modal-pasajero')" class="btn-secundario">Cancelar</button>
+            <button class="btn-primario" onclick="mostrarToast('Pasajero guardado correctamente'); cerrarModal('modal-pasajero')">
+                <span class="material-symbols-outlined text-sm">check</span>Guardar Pasajero
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMAR ELIMINAR -->
+<div id="modal-eliminar-pas" class="modal-overlay oculto">
+    <div class="bg-surface-container-low border border-error/30 rounded-xl w-full max-w-sm text-center p-6">
+        <div class="w-14 h-14 rounded-full bg-error/10 border border-error/20 flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined text-error text-2xl">person_remove</span>
+        </div>
+        <h3 class="font-encabezado-md text-encabezado-md text-on-surface mb-2">
+            ¿Eliminar a <span id="pas-eliminar-nombre" class="text-error"></span>?
+        </h3>
+        <p class="font-cuerpo-pro text-[13px] text-on-surface-variant mb-6 leading-relaxed">
+            Se eliminarán todas las reservas de vuelo asociadas. No se puede deshacer.
+        </p>
+        <div class="flex gap-3 justify-center">
+            <button onclick="cerrarModal('modal-eliminar-pas')" class="btn-secundario">Cancelar</button>
+            <button class="btn-peligro" onclick="mostrarToast('Pasajero eliminado', 'error'); cerrarModal('modal-eliminar-pas')">
+                <span class="material-symbols-outlined text-sm">delete</span>Sí, eliminar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    iniciarBuscador('buscador-pas', 'fila-pasajero');
+    function abrirConfirmarEliminarPas(nombre) {
+        document.getElementById('pas-eliminar-nombre').textContent = nombre;
+        abrirModal('modal-eliminar-pas');
+    }
+</script>
+{% endblock %}

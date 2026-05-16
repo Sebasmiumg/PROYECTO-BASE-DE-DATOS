@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block titulo %}Dashboard{% endblock %}
+
+{% block contenido %}
+<div class="space-y-gutter-md mt-4">
+
+    <!-- HERO -->
+    <section class="glass-panel rounded-2xl p-8 relative overflow-hidden glow-cyan animate-fade-up delay-0">
+        <div class="hero-grad-1 absolute inset-0 pointer-events-none"></div>
+        <div class="hero-grad-2 absolute top-0 right-0 w-64 h-64 pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6">
+            <div>
+                <p class="font-etiqueta-xs text-etiqueta-xs text-primary uppercase tracking-[.22em] mb-3 flex items-center gap-2">
+                    <span class="w-5 h-px bg-primary/60 inline-block"></span>
+                    Panel de Control · AeroTrack v1.0
+                </p>
+                <h1 class="font-encabezado-lg text-encabezado-lg text-primary leading-tight mb-2">
+                    Sistema de Gestión de<br class="hidden sm:block"/> <span class="text-primary-fixed-dim">Aeropuerto</span>
+                </h1>
+                <p class="font-dato-tecnico text-dato-tecnico text-on-surface-variant text-[13px]">
+                    Alta Disponibilidad · SQL Server Failover Cluster · Hyper-V
+                </p>
+            </div>
+            <div class="flex gap-6 items-end flex-shrink-0">
+                <div class="text-right">
+                    <span class="font-encabezado-lg text-encabezado-lg text-primary block tabular-nums">{{ resumen.vuelos_activos }}</span>
+                    <span class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest">Vuelos activos</span>
+                </div>
+                <div class="w-px h-10 bg-outline-variant/25"></div>
+                <div class="text-right">
+                    <span class="font-codigo-status text-tertiary-fixed-dim bg-tertiary-fixed-dim/10 border border-tertiary-fixed-dim/20 px-2 py-1 rounded flex items-center gap-1.5 text-[11px]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
+                        SISTEMA EN LÍNEA
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+
+        <div class="glass-panel rounded-xl p-panel-padding relative overflow-hidden hover:border-primary/30 transition-all glow-cyan animate-fade-up delay-0">
+            <div class="absolute top-0 left-0 w-0.5 h-full bg-gradient-to-b from-primary/80 to-primary/10"></div>
+            <div class="flex justify-between items-start mb-5 pl-3">
+                <div>
+                    <span class="font-etiqueta-xs text-etiqueta-xs text-on-surface-variant uppercase tracking-widest block mb-1">Vuelos Activos</span>
+                    <span class="text-3xl font-bold text-primary tabular-nums leading-none">{{ resumen.vuelos_activos }}</span>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-primary/10 border border-primary/15 flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-primary text-[18px]">flight_takeoff</span>
+                </div>
+            </div>
+            <div class="pl-3 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest">En operación</div>
+        </div>
+
+        <div class="glass-panel rounded-xl p-panel-padding relative overflow-hidden hover:border-secondary/30 transition-all glow-orange animate-fade-up delay-1">
+            <div class="absolute top-0 left-0 w-0.5 h-full bg-gradient-to-b from-secondary/80 to-secondary/10"></div>
+            <div class="flex justify-between items-start mb-5 pl-3">
+                <div>
+                    <span class="font-etiqueta-xs text-etiqueta-xs text-on-surface-variant uppercase tracking-widest block mb-1">Pasajeros Hoy</span>
+                    <span class="text-3xl font-bold text-secondary tabular-nums leading-none">{{ resumen.pasajeros_hoy }}</span>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-secondary/10 border border-secondary/15 flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-secondary text-[18px]">groups</span>
+                </div>
+            </div>
+            <div class="pl-3 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest">Registrados</div>
+        </div>
+
+        <div class="glass-panel rounded-xl p-panel-padding relative overflow-hidden hover:border-tertiary-fixed-dim/30 transition-all glow-green animate-fade-up delay-2">
+            <div class="absolute top-0 left-0 w-0.5 h-full bg-gradient-to-b from-tertiary-fixed-dim/80 to-tertiary-fixed-dim/10"></div>
+            <div class="flex justify-between items-start mb-5 pl-3">
+                <div>
+                    <span class="font-etiqueta-xs text-etiqueta-xs text-on-surface-variant uppercase tracking-widest block mb-1">Puertas en Uso</span>
+                    <span class="text-3xl font-bold text-tertiary-fixed-dim tabular-nums leading-none">{{ resumen.puertas_en_uso }}</span>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-tertiary-fixed-dim/10 border border-tertiary-fixed-dim/15 flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-tertiary-fixed-dim text-[18px]">door_front</span>
+                </div>
+            </div>
+            <div class="pl-3 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest">De {{ resumen.puertas_en_uso + (puertas|selectattr('estado','ne','Ocupada')|list|length if puertas is defined else 0) }} disponibles</div>
+        </div>
+
+        <div class="glass-panel rounded-xl p-panel-padding relative overflow-hidden hover:border-surface-tint/30 transition-all animate-fade-up delay-3">
+            <div class="absolute top-0 left-0 w-0.5 h-full bg-gradient-to-b from-surface-tint/80 to-surface-tint/10"></div>
+            <div class="flex justify-between items-start mb-5 pl-3">
+                <div>
+                    <span class="font-etiqueta-xs text-etiqueta-xs text-on-surface-variant uppercase tracking-widest block mb-1">Tripulantes Activos</span>
+                    <span class="text-3xl font-bold text-surface-tint tabular-nums leading-none">{{ resumen.tripulantes_activos }}</span>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-surface-tint/10 border border-surface-tint/15 flex items-center justify-center flex-shrink-0">
+                    <span class="material-symbols-outlined text-surface-tint text-[18px]">badge</span>
+                </div>
+            </div>
+            <div class="pl-3 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest">En vuelo</div>
+        </div>
+
+    </div>
+
+    <!-- TABLA + FEED -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md animate-fade-up delay-2">
+
+        <div class="lg:col-span-8">
+            <div class="glass-panel rounded-xl overflow-hidden h-full flex flex-col">
+                <div class="px-panel-padding py-3 bg-surface-container/40 border-b border-outline-variant/25 flex justify-between items-center flex-shrink-0">
+                    <h2 class="font-encabezado-md text-encabezado-md text-primary text-[18px]">Vuelos Recientes</h2>
+                    <a href="{{ url_for('vuelos') }}" class="font-etiqueta-xs text-etiqueta-xs text-primary-fixed-dim hover:text-primary transition-colors flex items-center gap-1">
+                        Ver todos
+                        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    </a>
+                </div>
+                <div class="overflow-x-auto custom-scrollbar flex-1">
+                    {% if vuelos %}
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-surface-container-low/40">
+                                <th class="px-4 py-3 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider text-left">Vuelo</th>
+                                <th class="px-4 py-3 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider text-left">Ruta</th>
+                                <th class="px-4 py-3 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider text-left">Salida</th>
+                                <th class="px-4 py-3 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider text-left">Puerta</th>
+                                <th class="px-4 py-3 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider text-left">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant/8">
+                            {% for v in vuelos %}
+                            <tr class="hover:bg-primary/4 transition-colors">
+                                <td class="px-4 py-4 font-dato-tecnico text-dato-tecnico text-primary font-bold">{{ v.numero }}</td>
+                                <td class="px-4 py-4">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-dato-tecnico text-on-surface text-[13px]">{{ v.origen }}</span>
+                                        <span class="material-symbols-outlined text-outline text-sm">trending_flat</span>
+                                        <span class="font-dato-tecnico text-on-surface text-[13px]">{{ v.destino }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4 font-dato-tecnico text-on-surface text-[13px] tabular-nums">{{ v.salida }}</td>
+                                <td class="px-4 py-4">
+                                    <span class="bg-surface-container border border-outline-variant/40 px-2 py-0.5 rounded font-dato-tecnico text-[12px] text-on-surface">{{ v.puerta }}</span>
+                                </td>
+                                <td class="px-4 py-4">
+                                    {% set e = v.estado | lower | replace(' ', '-') %}
+                                    <span class="chip-estado chip-{{ e }}">{{ v.estado }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <span class="material-symbols-outlined">flight_off</span>
+                        </div>
+                        <p class="empty-title">Sin vuelos registrados</p>
+                        <p class="empty-sub">Cuando se agreguen vuelos aparecerán aquí</p>
+                        <a href="{{ url_for('vuelos') }}" class="btn-primario mt-2 text-[12px] py-2 px-4">
+                            <span class="material-symbols-outlined text-sm">add</span>Agregar vuelo
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <aside class="lg:col-span-4">
+            <div class="glass-panel rounded-xl overflow-hidden h-full flex flex-col">
+                <div class="px-panel-padding py-3 bg-surface-container/40 border-b border-outline-variant/25 flex-shrink-0">
+                    <h2 class="font-encabezado-md text-encabezado-md text-primary text-[18px]">Actividad Reciente</h2>
+                </div>
+                <div class="p-panel-padding flex-1 flex items-center justify-center min-h-[160px]">
+                    <div class="empty-state py-8">
+                        <div class="empty-icon">
+                            <span class="material-symbols-outlined">history</span>
+                        </div>
+                        <p class="empty-title">Sin actividad</p>
+                        <p class="empty-sub">Los eventos del sistema aparecerán aquí</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- ACCESOS RÁPIDOS -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-md animate-fade-up delay-3">
+        {% set modulos = [
+            (url_for('vuelos'),      'flight_takeoff', 'primary',           'Gestionar Vuelos',      'CRUD · VUELOS'),
+            (url_for('pasajeros'),   'groups',         'secondary',         'Gestionar Pasajeros',   'CRUD · PASAJEROS'),
+            (url_for('puertas'),     'door_front',     'tertiary-fixed-dim','Puertas de Embarque',   'CRUD · PUERTAS'),
+            (url_for('tripulacion'), 'badge',          'surface-tint',      'Gestionar Tripulación', 'CRUD · TRIPULACIÓN'),
+        ] %}
+        {% for url, icono, color, nombre, sub in modulos %}
+        <a href="{{ url }}" class="glass-panel rounded-xl p-panel-padding text-center hover:border-{{ color }}/30 hover:bg-{{ color }}/4 transition-all group cursor-pointer">
+            <div class="w-12 h-12 rounded-xl bg-{{ color }}/8 border border-{{ color }}/15 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 group-hover:border-{{ color }}/30 transition-all">
+                <span class="material-symbols-outlined text-{{ color }} text-[22px]">{{ icono }}</span>
+            </div>
+            <div class="font-dato-tecnico text-dato-tecnico text-on-surface mb-0.5 text-[13px]">{{ nombre }}</div>
+            <div class="font-etiqueta-xs text-etiqueta-xs text-outline">{{ sub }}</div>
+        </a>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block titulo %}Vuelos{% endblock %}
+
+{% block contenido %}
+<div class="space-y-gutter-md mt-4">
+
+    <section class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <p class="font-etiqueta-xs text-etiqueta-xs text-primary uppercase tracking-[.2em] mb-1 flex items-center gap-2">
+                <span class="w-4 h-px bg-primary"></span>Módulo de Gestión
+            </p>
+            <h1 class="font-encabezado-lg text-encabezado-lg text-primary-fixed-dim">Gestión de Vuelos</h1>
+            <p class="font-dato-tecnico text-dato-tecnico text-on-surface-variant mt-1 flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">schedule</span>
+                {{ vuelos|length }} registros
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-3 items-center">
+            <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+                <input id="buscador" type="text" placeholder="BUSCAR VUELO..."
+                    class="input-base pl-9 w-64 uppercase"/>
+            </div>
+            <button onclick="abrirModal('modal-vuelo')" class="btn-primario">
+                <span class="material-symbols-outlined text-sm">add</span>Nuevo Vuelo
+            </button>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-12 gap-gutter-md">
+
+        <aside class="col-span-12 lg:col-span-3 space-y-gutter-md">
+            <div class="glass-panel rounded-xl p-panel-padding">
+                <span class="font-etiqueta-xs text-etiqueta-xs text-outline block mb-3 uppercase tracking-widest">Estado Operativo</span>
+                <div class="space-y-3">
+                    {% for estado, color in [('En vuelo','tertiary-fixed-dim'),('Abordando','primary'),('Retrasado','secondary'),('Cancelado','error'),('Programado','outline')] %}
+                    <div class="flex justify-between items-center border-b border-outline-variant/15 pb-2 last:border-0 last:pb-0">
+                        <span class="text-on-surface-variant text-[13px]">{{ estado }}</span>
+                        <span class="font-dato-tecnico text-encabezado-md text-{{ color }}">
+                            {{ vuelos|selectattr('estado','eq',estado)|list|length }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="glass-panel rounded-xl p-panel-padding">
+                <span class="font-etiqueta-xs text-etiqueta-xs text-outline block mb-3 uppercase tracking-widest">Filtrar</span>
+                <div class="space-y-1">
+                    {% for estado in ['Todos','Programado','Abordando','En vuelo','Retrasado','Cancelado'] %}
+                    <button class="filtro-vuelo-btn w-full text-left px-3 py-2 rounded font-dato-tecnico text-[12px] text-on-surface-variant hover:bg-primary/10 hover:text-primary transition-all border border-transparent"
+                        data-filtro="{{ estado }}">
+                        {{ estado }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-span-12 lg:col-span-9">
+            <div class="glass-panel rounded-xl overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-surface-container-high/40 border-b border-outline-variant/30 text-left">
+                                <th class="p-4 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider">Vuelo</th>
+                                <th class="p-4 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider">Ruta</th>
+                                <th class="p-4 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider">Horario</th>
+                                <th class="p-4 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider">Aeronave</th>
+                                <th class="p-4 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider">Puerta</th>
+                                <th class="p-4 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider">Estado</th>
+                                <th class="p-4 font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-wider">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant/8">
+                            {% if vuelos %}
+                            {% for v in vuelos %}
+                            <tr class="hover:bg-primary/4 transition-all fila-vuelo" data-estado="{{ v.estado }}">
+                                <td class="p-4">
+                                    <span class="font-dato-tecnico text-dato-tecnico text-primary font-bold block">{{ v.numero }}</span>
+                                    <span class="text-[10px] text-outline">COMERCIAL</span>
+                                </td>
+                                <td class="p-4">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-dato-tecnico text-on-surface text-[13px]">{{ v.origen }}</span>
+                                        <span class="material-symbols-outlined text-outline text-sm">trending_flat</span>
+                                        <span class="font-dato-tecnico text-on-surface text-[13px]">{{ v.destino }}</span>
+                                    </div>
+                                    <div class="text-[10px] text-outline mt-0.5">{{ v.ciudad_origen }} → {{ v.ciudad_destino }}</div>
+                                </td>
+                                <td class="p-4">
+                                    <span class="font-dato-tecnico text-on-surface text-[13px] block tabular-nums">{{ v.salida }}</span>
+                                    <span class="text-[10px] text-outline tabular-nums">{{ v.llegada }}</span>
+                                </td>
+                                <td class="p-4 font-dato-tecnico text-on-surface-variant text-[13px]">{{ v.avion }}</td>
+                                <td class="p-4">
+                                    <span class="bg-surface-container border border-outline-variant/40 px-2 py-0.5 rounded font-dato-tecnico text-[12px] text-on-surface">{{ v.puerta }}</span>
+                                </td>
+                                <td class="p-4">
+                                    {% set e = v.estado | lower | replace(' ', '-') %}
+                                    <span class="chip-estado chip-{{ e }}">{{ v.estado }}</span>
+                                </td>
+                                <td class="p-4">
+                                    <div class="flex gap-2">
+                                        <button onclick="abrirModal('modal-vuelo')"
+                                            class="flex items-center gap-1 px-3 py-1 bg-primary/10 border border-primary/20 text-primary font-etiqueta-xs rounded hover:bg-primary/20 active:scale-95 transition-all cursor-pointer">
+                                            <span class="material-symbols-outlined text-sm">edit</span>Editar
+                                        </button>
+                                        <button onclick="abrirConfirmarEliminar('{{ v.numero }}')"
+                                            class="flex items-center gap-1 px-3 py-1 bg-error/10 border border-error/20 text-error font-etiqueta-xs rounded hover:bg-error/20 active:scale-95 transition-all cursor-pointer">
+                                            <span class="material-symbols-outlined text-sm">delete</span>Eliminar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">
+                                            <span class="material-symbols-outlined">flight_off</span>
+                                        </div>
+                                        <p class="empty-title">Sin vuelos registrados</p>
+                                        <p class="empty-sub">Presiona "Nuevo Vuelo" para agregar el primero</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 flex justify-between items-center bg-surface-container-low/50 border-t border-outline-variant/20">
+                    <span class="font-dato-tecnico text-[12px] text-outline">{{ vuelos|length }} VUELOS</span>
+                    <div class="flex gap-2">
+                        <button class="p-1 glass-panel rounded hover:bg-primary/10 text-outline hover:text-primary"><span class="material-symbols-outlined">chevron_left</span></button>
+                        <button class="px-3 py-1 glass-panel rounded bg-primary/20 text-primary font-dato-tecnico text-[12px]">1</button>
+                        <button class="p-1 glass-panel rounded hover:bg-primary/10 text-outline hover:text-primary"><span class="material-symbols-outlined">chevron_right</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL AGREGAR/EDITAR -->
+<div id="modal-vuelo" class="modal-overlay oculto">
+    <div class="bg-surface-container-low border border-outline-variant/50 rounded-xl w-full max-w-lg shadow-[0_0_30px_rgba(0,219,231,0.15)]">
+        <div class="flex justify-between items-center p-5 border-b border-outline-variant/30">
+            <h3 class="font-encabezado-md text-encabezado-md text-primary flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary-fixed-dim">flight_takeoff</span>Nuevo Vuelo
+            </h3>
+            <button onclick="cerrarModal('modal-vuelo')" class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center hover:bg-error/20 hover:text-error transition-all">
+                <span class="material-symbols-outlined text-on-surface-variant">close</span>
+            </button>
+        </div>
+        <div class="p-5 space-y-4">
+            <div>
+                <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Número de Vuelo</label>
+                <input type="text" placeholder="AV-106" class="input-base uppercase"/>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Origen</label>
+                    <select class="input-base">
+                        <option>GUA — Guatemala</option><option>MIA — Miami</option>
+                        <option>BOG — Bogotá</option><option>CUN — Cancún</option><option>PTY — Panamá</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Destino</label>
+                    <select class="input-base">
+                        <option>MIA — Miami</option><option>GUA — Guatemala</option>
+                        <option>BOG — Bogotá</option><option>CUN — Cancún</option><option>PTY — Panamá</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Salida</label>
+                    <input type="datetime-local" class="input-base"/>
+                </div>
+                <div>
+                    <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Llegada</label>
+                    <input type="datetime-local" class="input-base"/>
+                </div>
+            </div>
+            <div>
+                <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Avión</label>
+                <select class="input-base">
+                    <option>TG-ANA · Boeing 737-800</option>
+                    <option>TG-ANB · Airbus A320</option>
+                    <option>TG-ANC · Boeing 737 MAX 8</option>
+                </select>
+            </div>
+            <div>
+                <label class="font-etiqueta-xs text-etiqueta-xs text-outline uppercase tracking-widest block mb-2">Puerta de Embarque</label>
+                <select class="input-base">
+                    <option>A-3 · Terminal A</option><option>B-1 · Terminal B</option><option>G-2 · Terminal G</option>
+                </select>
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 p-5 border-t border-outline-variant/30">
+            <button onclick="cerrarModal('modal-vuelo')" class="btn-secundario">Cancelar</button>
+            <button class="btn-primario" onclick="mostrarToast('Vuelo guardado correctamente'); cerrarModal('modal-vuelo')">
+                <span class="material-symbols-outlined text-sm">check</span>Guardar Vuelo
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMAR ELIMINAR -->
+<div id="modal-eliminar" class="modal-overlay oculto">
+    <div class="bg-surface-container-low border border-error/30 rounded-xl w-full max-w-sm text-center p-6 shadow-[0_0_20px_rgba(255,180,171,0.15)]">
+        <div class="w-14 h-14 rounded-full bg-error/10 border border-error/20 flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined text-error text-2xl">delete</span>
+        </div>
+        <h3 class="font-encabezado-md text-encabezado-md text-on-surface mb-2">
+            ¿Eliminar vuelo <span id="vuelo-eliminar-num" class="text-error"></span>?
+        </h3>
+        <p class="font-cuerpo-pro text-[13px] text-on-surface-variant mb-6 leading-relaxed">
+            Esta acción cancelará todas las reservas asociadas y liberará la tripulación asignada. No se puede deshacer.
+        </p>
+        <div class="flex gap-3 justify-center">
+            <button onclick="cerrarModal('modal-eliminar')" class="btn-secundario">Cancelar</button>
+            <button class="btn-peligro" onclick="mostrarToast('Vuelo eliminado', 'error'); cerrarModal('modal-eliminar')">
+                <span class="material-symbols-outlined text-sm">delete</span>Sí, eliminar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    iniciarBuscador('buscador', 'fila-vuelo');
+    iniciarFiltro('filtro-vuelo-btn', 'fila-vuelo', 'estado');
+
+    function abrirConfirmarEliminar(numero) {
+        document.getElementById('vuelo-eliminar-num').textContent = numero;
+        abrirModal('modal-eliminar');
+    }
+</script>
+{% endblock %}

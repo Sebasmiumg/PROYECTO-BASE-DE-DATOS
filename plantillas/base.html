@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="robots" content="noindex, nofollow"/>
+    <title>AeroTrack — {% block titulo %}Panel{% endblock %}</title>
+
+    <!-- Anti-FOUC: aplica el tema ANTES de que cargue el CSS -->
+    <script>
+    (function () {
+        var stored = localStorage.getItem('aerotrack-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var useDark = stored ? stored === 'dark' : prefersDark;
+        if (useDark) document.documentElement.classList.add('dark');
+    })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}"/>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "outline-variant":          "#3a494b",
+                        "surface-container-low":    "#1a1c20",
+                        "on-primary":               "#00363a",
+                        "surface-tint":             "#00dbe7",
+                        "surface-container":        "#1e2024",
+                        "on-surface":               "#e2e2e8",
+                        "tertiary-fixed":           "#56ffa8",
+                        "tertiary-container":       "#00fa9a",
+                        "secondary-fixed-dim":      "#ffb77d",
+                        "primary-fixed-dim":        "#00dbe7",
+                        "secondary":                "#ffb77d",
+                        "on-surface-variant":       "#b9cacb",
+                        "primary-container":        "#00f2ff",
+                        "surface":                  "#0d0f13",
+                        "primary-fixed":            "#74f5ff",
+                        "error-container":          "#93000a",
+                        "on-background":            "#e2e2e8",
+                        "surface-container-high":   "#282a2e",
+                        "tertiary":                 "#e1ffe7",
+                        "surface-variant":          "#333539",
+                        "background":               "#0d0f13",
+                        "secondary-container":      "#fd8b00",
+                        "on-primary-container":     "#006a71",
+                        "tertiary-fixed-dim":       "#00e38b",
+                        "outline":                  "#849495",
+                        "error":                    "#ffb4ab",
+                        "primary":                  "#e1fdff",
+                        "on-error":                 "#690005",
+                        "surface-container-lowest": "#080a0e"
+                    },
+                    fontFamily: {
+                        "dato-tecnico":  ["JetBrains Mono"],
+                        "codigo-status": ["JetBrains Mono"],
+                        "encabezado-md": ["Inter"],
+                        "encabezado-lg": ["Inter"],
+                        "cuerpo-pro":    ["Inter"],
+                        "etiqueta-xs":   ["Inter"],
+                    },
+                    fontSize: {
+                        "encabezado-md": ["24px", {"lineHeight":"32px","fontWeight":"600"}],
+                        "dato-tecnico":  ["14px", {"lineHeight":"20px","fontWeight":"500"}],
+                        "etiqueta-xs":   ["11px", {"lineHeight":"14px","fontWeight":"700"}],
+                        "encabezado-lg": ["32px", {"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],
+                        "cuerpo-pro":    ["16px", {"lineHeight":"24px","fontWeight":"400"}],
+                        "codigo-status": ["12px", {"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"700"}]
+                    },
+                    spacing: {
+                        "gutter-sm":     "12px",
+                        "panel-padding": "16px",
+                        "unit":          "4px",
+                        "margin-edge":   "24px",
+                        "gutter-md":     "20px"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col font-cuerpo-pro text-on-surface">
+
+<!-- NAVBAR -->
+<header class="aero-navbar fixed top-0 z-50 w-full h-16 flex justify-between items-center px-margin-edge backdrop-blur-xl border-b border-outline-variant/25">
+    <div class="flex items-center gap-6">
+        <!-- Logo -->
+        <a href="{{ url_for('inicio') }}" class="flex items-center gap-2 group">
+            <div class="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:border-primary/40 transition-all">
+                <span class="material-symbols-outlined text-primary text-[16px]">flight</span>
+            </div>
+            <span class="font-encabezado-md text-encabezado-md font-bold text-primary tracking-tight">AeroTrack</span>
+        </a>
+
+        <!-- Nav desktop -->
+        <nav class="hidden md:flex items-center gap-1" aria-label="Navegación principal">
+            {% set nav_items = [
+                ('inicio',      'Dashboard',    'dashboard'),
+                ('vuelos',      'Vuelos',       'flight_takeoff'),
+                ('pasajeros',   'Pasajeros',    'groups'),
+                ('puertas',     'Puertas',      'door_front'),
+                ('tripulacion', 'Tripulación',  'badge'),
+            ] %}
+            {% for endpoint, label, icon in nav_items %}
+            <a href="{{ url_for(endpoint) }}"
+               class="flex items-center gap-1.5 px-3 py-2 rounded-lg font-dato-tecnico text-[13px] transition-all duration-200
+               {% if request.endpoint == endpoint %}
+                   text-primary bg-primary/10 border border-primary/20
+               {% else %}
+                   text-on-surface-variant hover:text-primary hover:bg-primary/5
+               {% endif %}">
+               <span class="material-symbols-outlined text-[16px]">{{ icon }}</span>
+               {{ label }}
+            </a>
+            {% endfor %}
+        </nav>
+    </div>
+
+    <!-- Acciones derecha -->
+    <div class="flex items-center gap-2">
+        <span class="font-codigo-status text-codigo-status text-outline hidden lg:block tabular-nums mr-1" id="reloj-nav">--:--:--</span>
+
+        <span class="hidden sm:flex font-codigo-status text-codigo-status text-tertiary-fixed-dim bg-tertiary-fixed-dim/8 border border-tertiary-fixed-dim/15 px-2 py-1 rounded items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
+            ONLINE
+        </span>
+
+        <!-- Toggle tema -->
+        <button id="btn-tema"
+                class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-primary/8 transition-all cursor-pointer"
+                aria-label="Cambiar tema" title="Cambiar tema claro/oscuro">
+            <span class="material-symbols-outlined text-[20px]" id="tema-icon">light_mode</span>
+        </button>
+
+        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-primary/8 transition-all cursor-pointer"
+                aria-label="Notificaciones">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+        </button>
+
+        <!-- Hamburger mobile -->
+        <button id="btn-menu-mobile"
+                class="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-primary/8 transition-all cursor-pointer"
+                aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+            <span class="material-symbols-outlined text-[20px]" id="hamburger-icon">menu</span>
+        </button>
+    </div>
+</header>
+
+<!-- MENÚ MOBILE -->
+<nav id="mobile-menu"
+     class="aero-navbar fixed top-16 left-0 right-0 z-40 md:hidden backdrop-blur-xl border-b border-outline-variant/25 hidden"
+     aria-label="Menú móvil">
+    <div class="px-4 py-3 space-y-1">
+        {% set nav_items = [
+            ('inicio',      'Dashboard',    'dashboard'),
+            ('vuelos',      'Vuelos',       'flight_takeoff'),
+            ('pasajeros',   'Pasajeros',    'groups'),
+            ('puertas',     'Puertas',      'door_front'),
+            ('tripulacion', 'Tripulación',  'badge'),
+        ] %}
+        {% for endpoint, label, icon in nav_items %}
+        <a href="{{ url_for(endpoint) }}"
+           class="flex items-center gap-3 px-4 py-3 rounded-xl font-dato-tecnico text-[13px] transition-all
+           {% if request.endpoint == endpoint %}
+               text-primary bg-primary/10 border border-primary/20
+           {% else %}
+               text-on-surface-variant hover:text-primary hover:bg-primary/5
+           {% endif %}">
+           <span class="material-symbols-outlined text-[18px]">{{ icon }}</span>
+           {{ label }}
+        </a>
+        {% endfor %}
+    </div>
+</nav>
+
+<!-- CONTENIDO PRINCIPAL -->
+<main class="flex-grow pt-20 px-margin-edge pb-16 animate-fade-up">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, mensaje in mensajes %}
+            <div class="mb-4 px-4 py-3 rounded-xl border flex items-center gap-3
+                {% if categoria == 'error' %}bg-error/8 border-error/20 text-error
+                {% else %}bg-tertiary-fixed-dim/8 border-tertiary-fixed-dim/15 text-tertiary-fixed-dim{% endif %}">
+                <span class="material-symbols-outlined text-sm">
+                    {% if categoria == 'error' %}error{% else %}check_circle{% endif %}
+                </span>
+                <span class="font-dato-tecnico text-[13px]">{{ mensaje }}</span>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="aero-footer fixed bottom-0 left-0 w-full h-10 flex justify-between items-center px-margin-edge border-t border-outline-variant/15 z-50">
+    <div class="flex gap-4 items-center">
+        <span class="font-dato-tecnico text-[11px] text-tertiary-fixed-dim opacity-60">© 2026 AeroTrack · v1.0</span>
+        <span class="w-1 h-1 rounded-full bg-outline-variant/50"></span>
+        <span class="font-dato-tecnico text-[11px] text-outline">Bases de Datos II · UMG</span>
+    </div>
+    <div class="flex gap-5 items-center">
+        <span class="font-dato-tecnico text-[11px] text-outline hidden sm:block">Selvin · Jason · Jose</span>
+        <span class="font-dato-tecnico text-[11px] text-tertiary-fixed-dim flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
+            HA: Activo
+        </span>
+    </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
